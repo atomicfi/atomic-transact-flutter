@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/atomicfi/atomic-transact-ios.git",
       "state" : {
-        "revision" : "13db135284ffc0c5f03f4e882aad7362453422ba",
-        "version" : "3.38.0"
+        "revision" : "350fc2b4f79f7b45e454fe2a75de4c409827abdf",
+        "version" : "3.39.0"
       }
     }
   ],
