@@ -1,0 +1,73 @@
+name: Temporary compatibility check
+
+on:
+  push:
+    branches: [tmp/compat-flutter-3.47.9-xcode-27.1]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: xcode-27
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "3.21.0 SPM release", version: "3.21.0", spm: "true", args: "--release --no-codesign", expect: "success" }
+          - { name: "3.21.0 CocoaPods release", version: "3.21.0", spm: "false", args: "--release --no-codesign", expect: "success" }
+          - { name: "3.21.0 SPM simulator", version: "3.21.0", spm: "true", args: "--debug --simulator", expect: "success" }
+          - { name: "3.14.0 SPM release (expected failure)", version: "3.14.0", spm: "true", args: "--release --no-codesign", expect: "failure" }
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
+    steps:
+      - name: Install Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: "stable"
+          flutter-version: "3.47.9"
+
+      - name: Verify toolchain
+        run: |
+          flutter --version | tee flutter.txt
+          grep -q "Flutter 3.47.9 " flutter.txt
+          xcodebuild -version | tee xcode.txt
+          grep -qx "Xcode 27.1" xcode.txt
+
+      - name: Create app
+        env:
+          VERSION: ${{ matrix.version }}
+          SPM: ${{ matrix.spm }}
+        run: |
+          if [ "$SPM" = true ]; then flutter config --enable-swift-package-manager; else flutter config --no-enable-swift-package-manager; fi
+          flutter create --platforms=ios compat_app
+          cd compat_app
+          flutter pub add "atomic_transact_flutter:$VERSION"
+          cat > lib/main.dart <<'DART'
+          import 'package:flutter/material.dart';
+          import 'package:atomic_transact_flutter/atomic_transact_flutter.dart';
+
+          void launch() => Atomic.transact(
+                config: AtomicConfig(publicToken: 'test', scope: 'user-link', tasks: []),
+                onDataRequest: (request) {
+                  return null;
+                },
+              );
+          void main() => runApp(MaterialApp(
+              home: TextButton(onPressed: launch, child: const Text('Launch'))));
+          DART
+
+      - name: Build
+        working-directory: compat_app
+        env:
+          ARGS: ${{ matrix.args }}
+          EXPECT: ${{ matrix.expect }}
+        run: |
+          set +e
+          flutter build ios $ARGS 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          find . -name Package.resolved -exec grep -h '"version" : "' {} + | sort -u
+          if [ "$EXPECT" = success ]; then exit "$code"; fi
+          [ "$code" -ne 0 ] && grep "has no member 'presentAction'" build.log
