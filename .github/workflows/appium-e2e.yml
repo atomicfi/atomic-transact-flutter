@@ -54,9 +54,8 @@ jobs:
   # wrapper, plus env-gated dev tools that register no tests. None of them fail the run, so the job
   # summary names each one rather than counting it as passed.
   #
-  # Dependabot PRs run both E2E jobs only when they bump a native SDK, so the bump is tested before
-  # it merges; its GitHub Actions bumps skip them. Dependabot names those branches after the
-  # dependency: `.../financial.atomic-transact-<version>` and `.../atomicfi/atomic-transact-ios-<version>`.
+  # Dependabot PRs run both E2E jobs only for Android SDK updates. The iOS update
+  # workflow opens regular pull requests, which always run both jobs.
   # A Dependabot-triggered run only receives Dependabot secrets, so CONFORMANCE_REPO_PULL_KEY,
   # MOLECULAR_BANK_API_KEY and MOLECULAR_BANK_API_SECRET must exist there as well as under Actions.
   e2e-android:
@@ -64,8 +63,7 @@ jobs:
     needs: harness
     if: >-
       github.event.pull_request.user.login != 'dependabot[bot]' ||
-      contains(github.head_ref, '/financial.atomic-transact-') ||
-      contains(github.head_ref, '/atomicfi/atomic-transact-ios-')
+      contains(github.head_ref, '/financial.atomic-transact-')
     runs-on: ubuntu-latest
     steps:
       - name: 🏗 Checkout repository
@@ -268,8 +266,7 @@ jobs:
     needs: harness
     if: >-
       github.event.pull_request.user.login != 'dependabot[bot]' ||
-      contains(github.head_ref, '/financial.atomic-transact-') ||
-      contains(github.head_ref, '/atomicfi/atomic-transact-ios-')
+      contains(github.head_ref, '/financial.atomic-transact-')
     # The standard 3-core, 7 GB runner runs out of memory with an iOS 26 simulator booted, and
     # the Simulator stalls long enough to fail specs. This runner has 5 cores and 14 GB.
     runs-on: macos-26-xlarge

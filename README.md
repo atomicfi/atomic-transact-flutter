@@ -6,30 +6,37 @@ A Flutter plugin that wraps the native [Atomic Transact SDKs](https://docs.atomi
 
 ## Installation
 
-Add `atomic_transact_flutter` as a [dependency in your pubspec.yaml file](https://flutter.io/platform-plugins/):
+This plugin requires **Flutter 3.44.0 or later** on both iOS and Android.
 
-```yaml
-dependencies:
-  ...
-  atomic_transact_flutter: <version>
+```sh
+flutter pub add atomic_transact_flutter
 ```
 
-### iOS Requirements
+### iOS requirements and migration
 
-- Xcode 12.0 or greater
-- iOS 14.0 or greater
+Use iOS 15 or later and Swift Package Manager (SwiftPM). Xcode downloads the
+three static Transact frameworks from the pinned GitHub release and verifies
+their checksums. You don't need to add a separate Transact package.
 
-### Android Requirements
+Flutter 3.44 enables SwiftPM by default. If you previously disabled it, remove
+`enable-swift-package-manager: false` from your app's `pubspec.yaml` and run
+`flutter config --enable-swift-package-manager`. After upgrading Flutter, run
+`flutter pub get` and `flutter run` on iOS to migrate your Xcode project.
 
-Set the `minSdkVersion` in `android/app/build.gradle`:
+This plugin no longer ships a CocoaPods podspec. Other plugins can still use
+CocoaPods. Keep any custom Podfile dependencies and hooks your app needs.
+Review [Flutter's migration guide](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers)
+and test each custom target before removing CocoaPods integration.
 
-```groovy
-android {
-    defaultConfig {
-        minSdkVersion 21 // or greater
-    }
-}
-```
+If you can't upgrade Flutter or enable SwiftPM yet, keep the preceding plugin
+release. Copy the exact `atomic_transact_flutter` version from your last working
+`pubspec.lock` into `pubspec.yaml` without a `^` prefix, then run `flutter pub get`.
+
+### Android requirements
+
+Flutter 3.44 requires Android API 24 or later. In `android/app/build.gradle.kts`,
+use `minSdk = flutter.minSdkVersion` in `defaultConfig` or keep your app’s higher minimum.
+For Groovy, use `minSdkVersion flutter.minSdkVersion` in `android/app/build.gradle`.
 
 ## Presentation style
 
