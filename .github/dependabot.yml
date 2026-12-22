@@ -1,17 +1,5 @@
 version: 2
 updates:
-  - package-ecosystem: 'swift'
-    directory: '/example/ios'
-    schedule:
-      interval: 'daily'
-    commit-message:
-      prefix: 'chore'
-      include: 'scope'
-    cooldown:
-      default-days: 0
-    allow:
-      - dependency-name: 'github.com/atomicfi/atomic-transact-ios'
-
   - package-ecosystem: 'gradle'
     directory: '/android'
     schedule:

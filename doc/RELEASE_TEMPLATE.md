@@ -25,10 +25,10 @@ When creating a new release, replace the following placeholders:
 - `[RELEASE_DATE]` - Release date in YYYY-MM-DD format
 - `[CHANGE_DESCRIPTION_X]` - Description of changes, features, or fixes
 - `[ANDROID_SDK_VERSION]` - Version of the Android SDK (check android/build.gradle)
-- `[IOS_SDK_VERSION]` - Version of the iOS SDK (check atomicfi-transact-react-native.podspec)
+- `[IOS_SDK_VERSION]` - Version of the iOS SDK (check ios/atomic_transact_flutter/Package.swift)
 - `[PREVIOUS_VERSION]` - Previous version for changelog comparison
 
 ### Finding Platform SDK Versions
 
 - **Android SDK Version**: Check `transact_version` in `android/build.gradle`
-- **iOS SDK Version**: Check `AtomicSDK` dependency version in `atomicfi-transact-react-native.podspec`
+- **iOS SDK Version**: Check the release version in the three binary target URLs in `ios/atomic_transact_flutter/Package.swift`

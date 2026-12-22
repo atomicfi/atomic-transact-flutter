@@ -1,3 +1,7 @@
 atomic_transact_flutter.iml
 # Appium conformance test app: CI only, not part of the package.
 appium-test-environment/
+# Release tooling and local iOS build artifacts.
+scripts/
+ios/frameworks/
+*.xcframework/

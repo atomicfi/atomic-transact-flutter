@@ -1,0 +1,77 @@
+name: Update iOS SDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Transact iOS version (e.g. 3.39.0)
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
+      app_client_id:
+        required: true
+        type: string
+    secrets:
+      DEPENDENCY_AUTOMATION_APP_PRIVATE_KEY:
+        required: true
+    outputs:
+      pr_url:
+        value: ${{ jobs.update.outputs.pr_url }}
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pr_url: ${{ steps.pr.outputs.pull-request-url }}
+    steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app
+        with:
+          client-id: ${{ inputs.app_client_id || vars.DEPENDENCY_AUTOMATION_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPENDENCY_AUTOMATION_APP_PRIVATE_KEY }}
+          owner: atomicfi
+          repositories: atomic-transact-flutter
+          permission-contents: write
+          permission-pull-requests: write
+
+      # A reusable workflow runs in the caller's repository context.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: atomicfi/atomic-transact-flutter
+          ref: master
+          token: ${{ steps.app.outputs.token }}
+          persist-credentials: false
+
+      - name: Update Transact release pins
+        id: sdk
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          ./scripts/update-ios-sdk.py "$VERSION"
+          echo "version=${VERSION#v}" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update dependency PR
+        id: pr
+        if: steps.sdk.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
+        with:
+          token: ${{ steps.app.outputs.token }}
+          base: master
+          branch: chore/update-ios-sdk-${{ steps.sdk.outputs.version }}
+          add-paths: |
+            ios/atomic_transact_flutter/Package.swift
+          sign-commits: true
+          draft: true
+          title: "chore: upgrade iOS SDK to ${{ steps.sdk.outputs.version }}"
+          commit-message: "chore: upgrade iOS SDK to ${{ steps.sdk.outputs.version }}"
+          body: "Use the static frameworks from [Transact iOS ${{ steps.sdk.outputs.version }}](https://github.com/atomicfi/atomic-transact-ios/releases/tag/${{ steps.sdk.outputs.version }})."
+          team-reviewers: sdk
