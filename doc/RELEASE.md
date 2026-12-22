@@ -13,7 +13,7 @@ This document describes how to create releases for the Atomic Transact Flutter p
 2. **Update SDK dependencies (if needed)**
 
    - For iOS, run the **Update iOS SDK** workflow with the published Transact version or run
-     `./scripts/update-ios-sdk.py <version>` locally. Review the three static ZIP URLs
+     `uv run scripts/update-ios-sdk.py <version>` locally. Review the three static ZIP URLs
      and checksums in `ios/atomic_transact_flutter/Package.swift`.
    - For Android, review the Dependabot update to `financial.atomic:transact`.
    - Run `dart pub publish --dry-run` and confirm the archive includes the plugin's
